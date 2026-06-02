@@ -1,0 +1,14 @@
+{% extends "informes/base.html" %}
+
+{% block title %}Sesion vencida{% endblock %}
+
+{% block content %}
+<section class="empty-state">
+    <h1>Sesion vencida</h1>
+    <p>El formulario quedo abierto con un token viejo. Volve a cargar la pantalla e intenta guardar nuevamente.</p>
+    <div class="actions">
+        <a class="button" href="{{ request.META.HTTP_REFERER|default:'/' }}">Volver al formulario</a>
+        <a class="link-button subtle" href="{% url 'informes:inicio' %}">Ir al inicio</a>
+    </div>
+</section>
+{% endblock %}

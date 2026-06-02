@@ -1,0 +1,38 @@
+{% extends "informes/base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="institutional-header form-header">
+        <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+    </div>
+    <div class="section-title">
+        <div>
+            <span class="eyebrow">Carga de datos</span>
+            <h1>{{ titulo }}</h1>
+            {% if informe %}
+                <p>{{ informe.get_mes_display }} {{ informe.anio }} &middot; {{ informe.institucion }}</p>
+            {% endif %}
+        </div>
+        {% if informe %}
+            <a class="link-button subtle" href="{% url 'informes:detalle' informe.pk %}">Volver</a>
+        {% endif %}
+    </div>
+
+    <form method="post" class="form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <label class="field">
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </label>
+        {% endfor %}
+        <button class="button" type="submit">Guardar</button>
+    </form>
+</section>
+{% endblock %}

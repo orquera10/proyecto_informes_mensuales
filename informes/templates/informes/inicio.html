@@ -1,0 +1,91 @@
+{% extends "informes/base.html" %}
+{% load static %}
+
+{% block title %}Informes generales mensuales{% endblock %}
+
+{% block content %}
+<section class="header-row hero-panel">
+    <div>
+        <div class="institutional-header dashboard-header">
+            <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+        </div>
+        <span class="eyebrow">Gestion mensual</span>
+        <h1>Informes generales mensuales</h1>
+        <p>Seguimiento institucional de planificaciones, informes posteriores y anexos por periodo.</p>
+    </div>
+    <a class="button" href="{% url 'informes:crear' %}">Crear informe</a>
+</section>
+
+<section class="summary-grid">
+    <div class="summary-card">
+        <span>Informes</span>
+        <strong>{{ informes.count }}</strong>
+        <p>Del periodo filtrado</p>
+    </div>
+    <div class="summary-card">
+        <span>Numeracion</span>
+        <strong>Mensual</strong>
+        <p>Parte 1 y Parte 2 reinician cada mes</p>
+    </div>
+    <div class="summary-card">
+        <span>Parte 2</span>
+        <strong>Mes anterior</strong>
+        <p>Informes posteriores vinculados</p>
+    </div>
+</section>
+
+<form method="get" class="period-filter">
+    <label>
+        <span>Mes</span>
+        <select name="mes">
+            {% for mes in meses %}
+                <option value="{{ mes.valor }}" {% if mes.seleccionado %}selected{% endif %}>{{ mes.nombre }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        <span>Año</span>
+        <select name="anio">
+            {% for anio in anios %}
+                <option value="{{ anio.valor }}" {% if anio.seleccionado %}selected{% endif %}>{{ anio.valor }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <div class="period-filter-actions">
+        <button class="button secondary" type="submit">Filtrar</button>
+        <a class="link-button subtle" href="{% url 'informes:inicio' %}">Mes actual</a>
+        {% if request.user.is_superuser %}
+            <a class="link-button" href="{% url 'informes:exportar_mes' %}?mes={{ mes_seleccionado }}&anio={{ anio_seleccionado }}">Exportar mes completo</a>
+        {% endif %}
+    </div>
+</form>
+
+<section class="list">
+    {% for informe in informes %}
+        <article class="item report-card">
+            <div class="report-card-main">
+                <div class="report-card-kicker">
+                    <span class="status-dot">{{ informe.get_estado_display }}</span>
+                    <span>{{ informe.get_mes_display }} {{ informe.anio }}</span>
+                </div>
+                <h2>{{ informe.nombre }}</h2>
+                <p>{{ informe.institucion }}</p>
+                <div class="chips">
+                    <span>{{ informe.partes_1_visibles }} Parte 1</span>
+                    <span>{{ informe.partes_2_visibles }} Parte 2</span>
+                </div>
+            </div>
+            <div class="actions">
+                <a class="link-button" href="{% url 'informes:detalle' informe.pk %}">Abrir</a>
+                <a class="link-button subtle" href="{% url 'informes:exportar' informe.pk %}">Exportar</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <h2>Todavia no hay informes cargados</h2>
+            <p>No hay informes para el periodo seleccionado. Cambia el filtro o crea el primer informe mensual.</p>
+            <a class="button" href="{% url 'informes:crear' %}">Crear primer informe</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

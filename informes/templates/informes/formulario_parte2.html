@@ -1,0 +1,299 @@
+{% extends "informes/base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<section class="word-toolbar">
+    <a class="link-button subtle" href="{% url 'informes:detalle' informe.pk %}">Volver</a>
+    <button class="button" form="parte2-form" type="submit">Guardar Parte 2</button>
+</section>
+
+<form id="parte2-form" method="post" enctype="multipart/form-data" class="word-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <article class="word-page">
+        <header class="word-header">
+            <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+        </header>
+
+        <div class="word-rule"></div>
+
+        <h1>PARTE 2 &mdash; INFORME POSTERIOR N&deg; {{ numero_sugerido }}</h1>
+
+        <section class="word-section">
+            <h2>Datos Generales</h2>
+            <ul class="word-list">
+                <li><strong>Secretaria:</strong> {{ informe.secretaria|default:"Sin secretaria cargada" }}</li>
+                <li><strong>Direccion:</strong> {{ informe.direccion|default:"Sin direccion cargada" }}</li>
+                <li><strong>Institucion / Area:</strong> {{ informe.institucion }}</li>
+                <li><strong>Mes informado:</strong> {{ mes_anterior_nombre }} {{ anio_anterior }}</li>
+            </ul>
+        </section>
+
+        <section class="word-section">
+            <h2>Referencia a la Planificacion Original</h2>
+            <label class="word-block-field">
+                <strong>Parte 1 referenciada:</strong>
+                {{ form.parte1_referenciada }}
+                {{ form.parte1_referenciada.errors }}
+                {% if form.parte1_referenciada.help_text %}
+                    <small>{{ form.parte1_referenciada.help_text }}</small>
+                {% endif %}
+            </label>
+            <label class="word-check-field">
+                {{ form.sin_planificacion_asociada }}
+                <span>Sin planificacion asociada</span>
+            </label>
+            {{ form.sin_planificacion_asociada.errors }}
+        </section>
+
+        <section class="word-section">
+            <h2>Datos de la Actividad Realizada</h2>
+            <ul class="word-list">
+                <li>
+                    <strong>Nombre de la actividad:</strong>
+                    <span class="word-inline-field wide">{{ form.actividad_realizada }}</span>
+                    {{ form.actividad_realizada.errors }}
+                </li>
+                <li>
+                    <strong>Fecha de ejecucion:</strong>
+                    <span class="word-inline-field date">{{ form.fecha_ejecucion }}</span>
+                    {{ form.fecha_ejecucion.errors }}
+                </li>
+                <li>
+                    <strong>Lugar de realizacion:</strong>
+                    <span class="word-inline-field wide">{{ form.lugar }}</span>
+                    {{ form.lugar.errors }}
+                </li>
+                <li>
+                    <strong>Responsables:</strong>
+                    <span class="word-inline-field wide">{{ form.responsables }}</span>
+                    {{ form.responsables.errors }}
+                </li>
+            </ul>
+        </section>
+
+        <section class="word-section">
+            <h2>Desarrollo del Informe Posterior</h2>
+            <label class="word-block-field">
+                {{ form.desarrollo }}
+                {{ form.desarrollo.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Resultados Obtenidos</h2>
+            <label class="word-block-field">
+                {{ form.resultados }}
+                {{ form.resultados.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Recursos y Material Utilizado</h2>
+            <label class="word-block-field">
+                <strong>Material utilizado:</strong>
+                {{ form.material_utilizado }}
+                {{ form.material_utilizado.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Anexos</h2>
+            <label class="word-block-field word-file-field">
+                <strong>Listado de asistentes:</strong>
+                {{ form.listado_asistentes_archivo }}
+                {{ form.listado_asistentes_archivo.errors }}
+            </label>
+            <div class="file-preview single-file-preview" id="listado-preview" aria-live="polite"></div>
+
+            <label class="word-block-field word-file-field">
+                <strong>Anexo fotografico:</strong>
+                {{ form.fotos }}
+                {{ form.fotos.errors }}
+                {% if form.fotos.help_text %}
+                    <small>{{ form.fotos.help_text }}</small>
+                {% endif %}
+            </label>
+            <div class="photo-preview" id="photo-preview" aria-live="polite"></div>
+
+            <label class="word-block-field word-file-field">
+                <strong>Otros documentos adjuntos:</strong>
+                {{ form.documentos_adjuntos }}
+                {{ form.documentos_adjuntos.errors }}
+                {% if form.documentos_adjuntos.help_text %}
+                    <small>{{ form.documentos_adjuntos.help_text }}</small>
+                {% endif %}
+            </label>
+            <div class="file-preview" id="document-preview" aria-live="polite"></div>
+        </section>
+    </article>
+</form>
+
+<script>
+    const photoInput = document.getElementById("id_fotos");
+    const preview = document.getElementById("photo-preview");
+    const listadoInput = document.getElementById("id_listado_asistentes_archivo");
+    const listadoPreview = document.getElementById("listado-preview");
+    const documentInput = document.getElementById("id_documentos_adjuntos");
+    const documentPreview = document.getElementById("document-preview");
+    let selectedPhotos = [];
+    let selectedDocuments = [];
+
+    function syncPhotoInput() {
+        const transfer = new DataTransfer();
+        selectedPhotos.forEach((file) => transfer.items.add(file));
+        photoInput.files = transfer.files;
+    }
+
+    function renderPhotoPreview() {
+        preview.innerHTML = "";
+        if (!selectedPhotos.length) {
+            preview.classList.remove("has-items");
+            return;
+        }
+        preview.classList.add("has-items");
+        selectedPhotos.forEach((file, index) => {
+            const item = document.createElement("div");
+            item.className = "photo-preview-item";
+
+            const image = document.createElement("img");
+            image.alt = file.name;
+            image.src = URL.createObjectURL(file);
+            image.onload = () => URL.revokeObjectURL(image.src);
+
+            const name = document.createElement("span");
+            name.textContent = file.name;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.setAttribute("aria-label", `Quitar ${file.name}`);
+            remove.textContent = "x";
+            remove.addEventListener("click", () => {
+                selectedPhotos.splice(index, 1);
+                syncPhotoInput();
+                renderPhotoPreview();
+            });
+
+            item.append(image, name, remove);
+            preview.appendChild(item);
+        });
+    }
+
+    if (photoInput && preview) {
+        photoInput.addEventListener("change", () => {
+            const incomingPhotos = Array.from(photoInput.files);
+            incomingPhotos.forEach((file) => {
+                const alreadySelected = selectedPhotos.some((selected) => (
+                    selected.name === file.name &&
+                    selected.size === file.size &&
+                    selected.lastModified === file.lastModified
+                ));
+                if (!alreadySelected) {
+                    selectedPhotos.push(file);
+                }
+            });
+            syncPhotoInput();
+            renderPhotoPreview();
+        });
+    }
+
+    function renderSingleFilePreview(input, container) {
+        container.innerHTML = "";
+        if (!input.files.length) {
+            container.classList.remove("has-items");
+            return;
+        }
+        container.classList.add("has-items");
+        const file = input.files[0];
+        const item = document.createElement("div");
+        item.className = "file-preview-item";
+
+        const icon = document.createElement("span");
+        icon.className = "file-preview-icon";
+        icon.textContent = "DOC";
+
+        const name = document.createElement("span");
+        name.className = "file-preview-name";
+        name.textContent = file.name;
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.setAttribute("aria-label", `Quitar ${file.name}`);
+        remove.textContent = "x";
+        remove.addEventListener("click", () => {
+            input.value = "";
+            renderSingleFilePreview(input, container);
+        });
+
+        item.append(icon, name, remove);
+        container.appendChild(item);
+    }
+
+    if (listadoInput && listadoPreview) {
+        listadoInput.addEventListener("change", () => {
+            renderSingleFilePreview(listadoInput, listadoPreview);
+        });
+    }
+
+    function syncDocumentInput() {
+        const transfer = new DataTransfer();
+        selectedDocuments.forEach((file) => transfer.items.add(file));
+        documentInput.files = transfer.files;
+    }
+
+    function renderDocumentPreview() {
+        documentPreview.innerHTML = "";
+        if (!selectedDocuments.length) {
+            documentPreview.classList.remove("has-items");
+            return;
+        }
+        documentPreview.classList.add("has-items");
+        selectedDocuments.forEach((file, index) => {
+            const item = document.createElement("div");
+            item.className = "file-preview-item";
+
+            const icon = document.createElement("span");
+            icon.className = "file-preview-icon";
+            icon.textContent = "DOC";
+
+            const name = document.createElement("span");
+            name.className = "file-preview-name";
+            name.textContent = file.name;
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.setAttribute("aria-label", `Quitar ${file.name}`);
+            remove.textContent = "x";
+            remove.addEventListener("click", () => {
+                selectedDocuments.splice(index, 1);
+                syncDocumentInput();
+                renderDocumentPreview();
+            });
+
+            item.append(icon, name, remove);
+            documentPreview.appendChild(item);
+        });
+    }
+
+    if (documentInput && documentPreview) {
+        documentInput.addEventListener("change", () => {
+            const incomingDocuments = Array.from(documentInput.files);
+            incomingDocuments.forEach((file) => {
+                const alreadySelected = selectedDocuments.some((selected) => (
+                    selected.name === file.name &&
+                    selected.size === file.size &&
+                    selected.lastModified === file.lastModified
+                ));
+                if (!alreadySelected) {
+                    selectedDocuments.push(file);
+                }
+            });
+            syncDocumentInput();
+            renderDocumentPreview();
+        });
+    }
+</script>
+{% endblock %}

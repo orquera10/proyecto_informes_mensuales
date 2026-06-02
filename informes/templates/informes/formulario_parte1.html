@@ -1,0 +1,216 @@
+{% extends "informes/base.html" %}
+{% load static %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<section class="word-toolbar">
+    <a class="link-button subtle" href="{% url 'informes:detalle' informe.pk %}">Volver</a>
+    <button class="button" form="parte1-form" type="submit">Guardar Parte 1</button>
+</section>
+
+<form id="parte1-form" method="post" class="word-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <article class="word-page">
+        <header class="word-header">
+            <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+        </header>
+
+        <div class="word-rule"></div>
+
+        <h1>PARTE 1 — SOLICITUD DE AUTORIZACION N° {{ numero_sugerido }}</h1>
+
+        <section class="word-section">
+            <h2>Datos Generales</h2>
+            <ul class="word-list">
+                <li><strong>Secretaria:</strong> {{ informe.secretaria|default:"Sin secretaria cargada" }}</li>
+                <li><strong>Direccion:</strong> {{ informe.direccion|default:"Sin direccion cargada" }}</li>
+                <li><strong>Coordinacion:</strong> {{ informe.coordinacion|default:"Sin coordinacion cargada" }}</li>
+                <li>
+                    <strong>Responsable de la actividad:</strong>
+                    <span class="word-inline-field wide">{{ form.responsables }}</span>
+                    {{ form.responsables.errors }}
+                </li>
+                <li>
+                    <strong>Referente politico:</strong>
+                    <span class="word-inline-field wide">{{ form.referente_politico }}</span>
+                    {{ form.referente_politico.errors }}
+                </li>
+                <li><strong>Institucion / Area:</strong> {{ informe.institucion }}</li>
+            </ul>
+        </section>
+
+        <section class="word-section">
+            <h2>Datos de la Actividad</h2>
+            <ul class="word-list">
+                <li>
+                    <strong>Nombre de la actividad:</strong>
+                    <span class="word-inline-field wide">{{ form.actividad }}</span>
+                    {{ form.actividad.errors }}
+                </li>
+                <li>
+                    <strong>Tipo de actividad:</strong>
+                    <span class="word-inline-field wide">{{ form.tipo_actividad }}</span>
+                    {{ form.tipo_actividad.errors }}
+                </li>
+                <li>
+                    <strong>Nombre del Programa:</strong>
+                    <span class="word-inline-field wide">{{ form.nombre_programa }}</span>
+                    {{ form.nombre_programa.errors }}
+                </li>
+            </ul>
+        </section>
+
+        <section class="word-section">
+            <h2>Fundamentacion y Objetivo</h2>
+            <label class="word-block-field">
+                <strong>Fundamentacion:</strong>
+                {{ form.fundamentacion }}
+                {{ form.fundamentacion.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Objetivo general:</strong>
+                {{ form.objetivo_general }}
+                {{ form.objetivo_general.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Resultados esperados:</strong>
+                {{ form.resultados_esperados }}
+                {{ form.resultados_esperados.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>A quien afecta / Que sucede si el Estado no interviene:</strong>
+                {{ form.afectacion_no_intervencion }}
+                {{ form.afectacion_no_intervencion.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Otros objetivos:</strong>
+                {{ form.objetivos }}
+                {{ form.objetivos.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Actividades Planificadas</h2>
+            <label class="word-block-field">
+                {{ form.actividades_planificadas }}
+                {{ form.actividades_planificadas.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Poblacion Destinataria</h2>
+            <label class="word-block-field">
+                <strong>Poblacion objetivo:</strong>
+                {{ form.poblacion_objetivo }}
+                {{ form.poblacion_objetivo.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Cobertura estimada anual:</strong>
+                {{ form.cobertura_estimada_anual }}
+                {{ form.cobertura_estimada_anual.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Otros datos de poblacion destinataria:</strong>
+                {{ form.poblacion_destinataria }}
+                {{ form.poblacion_destinataria.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Lugar y Fecha</h2>
+            <ul class="word-list">
+                <li>
+                    <strong>Localidad:</strong>
+                    <span class="word-inline-field wide">{{ form.localidad }}</span>
+                    {{ form.localidad.errors }}
+                </li>
+                <li>
+                    <strong>Institucion / Espacio:</strong>
+                    <span class="word-inline-field wide">{{ form.institucion_espacio }}</span>
+                    {{ form.institucion_espacio.errors }}
+                </li>
+                <li>
+                    <strong>Direccion:</strong>
+                    <span class="word-inline-field wide">{{ form.direccion_actividad }}</span>
+                    {{ form.direccion_actividad.errors }}
+                </li>
+                <li>
+                    <strong>Fecha:</strong>
+                    <span class="word-inline-field wide">{{ form.fecha_descripcion }}</span>
+                    {{ form.fecha_descripcion.errors }}
+                </li>
+                <li>
+                    <strong>Fecha exacta:</strong>
+                    <span class="word-inline-field date">{{ form.fecha_actividad }}</span>
+                    {{ form.fecha_actividad.errors }}
+                </li>
+                <li>
+                    <strong>Horario:</strong>
+                    <span class="word-inline-field wide">{{ form.horario }}</span>
+                    {{ form.horario.errors }}
+                </li>
+                <li>
+                    <strong>Lugar de realizacion:</strong>
+                    <span class="word-inline-field wide">{{ form.lugar }}</span>
+                    {{ form.lugar.errors }}
+                </li>
+            </ul>
+        </section>
+
+        <section class="word-section">
+            <h2>Impacto Esperado</h2>
+            <label class="word-block-field">
+                <strong>Impacto social esperado:</strong>
+                {{ form.impacto_social_esperado }}
+                {{ form.impacto_social_esperado.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Indicadores previstos:</strong>
+                {{ form.indicadores_previstos }}
+                {{ form.indicadores_previstos.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Otros datos de impacto esperado:</strong>
+                {{ form.impacto_esperado }}
+                {{ form.impacto_esperado.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Marco Legal</h2>
+            <label class="word-block-field">
+                <strong>Derecho que se garantiza:</strong>
+                {{ form.derecho_garantizado }}
+                {{ form.derecho_garantizado.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Marco normativo:</strong>
+                {{ form.marco_normativo }}
+                {{ form.marco_normativo.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Otros datos de marco legal:</strong>
+                {{ form.marco_legal }}
+                {{ form.marco_legal.errors }}
+            </label>
+        </section>
+
+        <section class="word-section">
+            <h2>Recursos Necesarios</h2>
+            <label class="word-block-field">
+                <strong>Recursos Necesarios (Detalle):</strong>
+                {{ form.recursos_necesarios }}
+                {{ form.recursos_necesarios.errors }}
+            </label>
+            <label class="word-block-field">
+                <strong>Anexos:</strong>
+                {{ form.anexos }}
+                {{ form.anexos.errors }}
+            </label>
+        </section>
+    </article>
+</form>
+{% endblock %}

@@ -1,0 +1,350 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ informe.nombre }}</title>
+    <link rel="stylesheet" href="{% static 'informes/styles.css' %}">
+    <style>
+        body {
+            background: #e8eeec;
+        }
+
+        .export-actions {
+            align-items: center;
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid #d4dddf;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            padding: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .export-document {
+            display: grid;
+            gap: 28px;
+            margin: 28px auto 52px;
+            max-width: 920px;
+        }
+
+        .export-page {
+            min-height: 1120px;
+        }
+
+        .export-page.word-page {
+            padding-top: 48px;
+        }
+
+        .export-page .word-header img {
+            max-height: 72px;
+            max-width: 420px;
+        }
+
+        .export-value {
+            white-space: pre-line;
+        }
+
+        .export-empty {
+            border: 1px dashed #c8d4d4;
+            color: #4c5962;
+            margin: 12px 0 0;
+            padding: 14px;
+        }
+
+        .export-annex-list {
+            margin: 8px 0 0;
+            padding-left: 46px;
+        }
+
+        .export-photo-grid {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 12px;
+        }
+
+        .export-photo-grid img {
+            border: 1px solid #c8d4d4;
+            display: block;
+            height: 230px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .export-part-page h1 {
+            margin-bottom: 24px;
+        }
+
+        .export-part-page .word-section:first-of-type {
+            margin-top: 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+
+            .export-actions {
+                display: none;
+            }
+
+            .export-document {
+                display: block;
+                margin: 0;
+                max-width: none;
+            }
+
+            .word-page {
+                border: 0;
+                box-shadow: none;
+                margin: 0;
+                min-height: 0;
+                page-break-after: always;
+            }
+
+            .word-page:last-child {
+                page-break-after: auto;
+            }
+
+            .export-part-page {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="export-actions">
+        <a class="link-button subtle" href="{% url 'informes:detalle' informe.pk %}">Volver al informe</a>
+        <button class="button" onclick="window.print()" type="button">Imprimir o guardar como PDF</button>
+    </div>
+
+    <main class="export-document">
+        {% for parte in partes_1 %}
+            <article class="word-page export-page export-part-page">
+                <header class="word-header">
+                    <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+                </header>
+                <div class="word-rule"></div>
+
+                <h1>PARTE 1 — SOLICITUD DE AUTORIZACION N&deg; {{ parte.numero_interno }}</h1>
+                    <section class="word-section">
+                        <h2>Datos Generales</h2>
+                        <ul class="word-list">
+                            <li><strong>Secretaria:</strong> {{ informe.secretaria|default:"Sin secretaria cargada" }}</li>
+                            <li><strong>Direccion:</strong> {{ informe.direccion|default:"Sin direccion cargada" }}</li>
+                            <li><strong>Coordinacion:</strong> {{ informe.coordinacion|default:"Sin coordinacion cargada" }}</li>
+                            <li><strong>Responsable de la actividad:</strong> {{ parte.responsables|default:"Sin responsables cargados" }}</li>
+                            <li><strong>Referente politico:</strong> {{ parte.referente_politico|default:"Sin referente politico cargado" }}</li>
+                            <li><strong>Institucion / Area:</strong> {{ informe.institucion }}</li>
+                            <li><strong>Usuario creador:</strong> {{ parte.usuario_creador|default:"Sin usuario registrado" }}</li>
+                        </ul>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Datos de la Actividad</h2>
+                        <ul class="word-list">
+                            <li><strong>Nombre de la actividad:</strong> {{ parte.actividad }}</li>
+                            <li><strong>Tipo de actividad:</strong> {{ parte.tipo_actividad|default:"Sin tipo cargado" }}</li>
+                            <li><strong>Nombre del Programa:</strong> {{ parte.nombre_programa|default:"Sin programa cargado" }}</li>
+                        </ul>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Fundamentacion y Objetivos</h2>
+                        <p><strong>Fundamentacion:</strong></p>
+                        <p class="export-value">{{ parte.fundamentacion|default:"Sin fundamentacion cargada" }}</p>
+                        <p><strong>Objetivo general:</strong></p>
+                        <p class="export-value">{{ parte.objetivo_general|default:parte.objetivos|default:"Sin objetivo cargado" }}</p>
+                        <p><strong>Resultados esperados:</strong></p>
+                        <p class="export-value">{{ parte.resultados_esperados|default:"Sin resultados esperados cargados" }}</p>
+                        <p><strong>A quien afecta / Que sucede si el Estado no interviene:</strong></p>
+                        <p class="export-value">{{ parte.afectacion_no_intervencion|default:"Sin informacion cargada" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Actividades Planificadas</h2>
+                        <p class="export-value">{{ parte.actividades_planificadas|default:"Sin actividades cargadas" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Poblacion Destinataria</h2>
+                        <p><strong>Poblacion objetivo:</strong></p>
+                        <p class="export-value">{{ parte.poblacion_objetivo|default:parte.poblacion_destinataria|default:"Sin poblacion cargada" }}</p>
+                        <p><strong>Cobertura estimada anual:</strong></p>
+                        <p class="export-value">{{ parte.cobertura_estimada_anual|default:"Sin cobertura cargada" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Lugar y Fecha</h2>
+                        <ul class="word-list">
+                            <li><strong>Localidad:</strong> {{ parte.localidad|default:"Sin localidad cargada" }}</li>
+                            <li><strong>Institucion / Espacio:</strong> {{ parte.institucion_espacio|default:"Sin institucion o espacio cargado" }}</li>
+                            <li><strong>Direccion:</strong> {{ parte.direccion_actividad|default:"Sin direccion cargada" }}</li>
+                            <li><strong>Fecha:</strong> {{ parte.fecha_descripcion|default:parte.fecha_actividad|default:"Sin fecha" }}</li>
+                            <li><strong>Horario:</strong> {{ parte.horario|default:"Sin horario cargado" }}</li>
+                        </ul>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Impacto Esperado</h2>
+                        <p><strong>Impacto social esperado:</strong></p>
+                        <p class="export-value">{{ parte.impacto_social_esperado|default:parte.impacto_esperado|default:"Sin impacto cargado" }}</p>
+                        <p><strong>Indicadores previstos:</strong></p>
+                        <p class="export-value">{{ parte.indicadores_previstos|default:"Sin indicadores cargados" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Marco Legal</h2>
+                        <p><strong>Derecho que se garantiza:</strong></p>
+                        <p class="export-value">{{ parte.derecho_garantizado|default:"Sin derecho cargado" }}</p>
+                        <p><strong>Marco normativo:</strong></p>
+                        <p class="export-value">{{ parte.marco_normativo|default:parte.marco_legal|default:"Sin marco legal cargado" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Recursos Necesarios</h2>
+                        <p><strong>Recursos:</strong></p>
+                        <p class="export-value">{{ parte.recursos_necesarios|default:"Sin recursos cargados" }}</p>
+                        <p><strong>Anexos:</strong></p>
+                        <p class="export-value">{{ parte.anexos|default:"Sin anexos cargados" }}</p>
+                    </section>
+            </article>
+        {% empty %}
+            <article class="word-page export-page export-part-page">
+                <header class="word-header">
+                    <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+                </header>
+                <div class="word-rule"></div>
+                <h1>PARTE 1 — SOLICITUD DE AUTORIZACION</h1>
+                <div class="export-empty">No se registraron solicitudes de autorizacion para este mes.</div>
+            </article>
+        {% endfor %}
+
+        {% for parte in partes_2 %}
+            <article class="word-page export-page export-part-page">
+                <header class="word-header">
+                    <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+                </header>
+                <div class="word-rule"></div>
+
+                <h1>PARTE 2 — INFORME POSTERIOR N&deg;{{ parte.numero_interno }}</h1>
+                    <section class="word-section">
+                        <h2>Datos de la Actividad Realizada</h2>
+                        <ul class="word-list">
+                            <li><strong>Secretaria:</strong> {{ informe.secretaria|default:"Sin secretaria cargada" }}</li>
+                            <li><strong>Direccion:</strong> {{ informe.direccion|default:"Sin direccion cargada" }}</li>
+                            <li><strong>Responsable:</strong> {{ parte.responsables|default:"Sin responsables cargados" }}</li>
+                            <li><strong>Actividad:</strong> {{ parte.actividad_realizada }}</li>
+                            <li><strong>Fecha:</strong> {{ parte.fecha_ejecucion|default:"Sin fecha" }}</li>
+                            <li><strong>Localidad:</strong> {{ parte.lugar|default:"Sin lugar" }}</li>
+                            <li><strong>Mes informado:</strong> {{ mes_anterior_nombre }} {{ anio_anterior }}</li>
+                        </ul>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Referencia a la Planificacion Original</h2>
+                        <p>
+                            {% if parte.parte1_referenciada %}
+                                {{ parte.parte1_referenciada }}
+                            {% else %}
+                                Sin planificacion asociada
+                            {% endif %}
+                        </p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Desarrollo</h2>
+                        <p class="export-value">{{ parte.desarrollo|default:"Sin desarrollo cargado" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Resultados Obtenidos</h2>
+                        <p class="export-value">{{ parte.resultados|default:"Sin resultados cargados" }}</p>
+                    </section>
+
+                    <section class="word-section">
+                        <h2>Recursos y Material Utilizado</h2>
+                        <p class="export-value">{{ parte.material_utilizado|default:"Sin material utilizado cargado" }}</p>
+                    </section>
+            </article>
+        {% empty %}
+            <article class="word-page export-page export-part-page">
+                <header class="word-header">
+                    <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+                </header>
+                <div class="word-rule"></div>
+                <h1>PARTE 2 — INFORME POSTERIOR</h1>
+                <div class="export-empty">No se registraron informes posteriores para este informe mensual.</div>
+            </article>
+        {% endfor %}
+
+        <article class="word-page export-page">
+            <header class="word-header">
+                <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+            </header>
+            <div class="word-rule"></div>
+
+            <h1>ANEXOS</h1>
+
+            <section class="word-section">
+                <h2>Anexo Fotografico</h2>
+                {% for parte in partes_2 %}
+                    {% if parte.fotos.all %}
+                        <p><strong>PARTE 2 N&deg; {{ parte.numero_interno }}:</strong> {{ parte.actividad_realizada }}</p>
+                        <div class="export-photo-grid">
+                            {% for foto in parte.fotos.all %}
+                                <img src="{{ foto.imagen.url }}" alt="{{ foto.descripcion|default:'Foto de anexo fotografico' }}">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% empty %}
+                    <div class="export-empty">Sin anexos fotograficos.</div>
+                {% endfor %}
+            </section>
+
+            <section class="word-section">
+                <h2>Listado de Asistentes</h2>
+                <ul class="export-annex-list">
+                    {% for parte in partes_2 %}
+                        {% if parte.listado_asistentes_archivo %}
+                            <li><strong>PARTE 2 N&deg; {{ parte.numero_interno }}:</strong> <a href="{{ parte.listado_asistentes_archivo.url }}">{{ parte.listado_asistentes_archivo.name }}</a></li>
+                        {% endif %}
+                    {% empty %}
+                        <li>Sin listados de asistentes.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="word-section">
+                <h2>Material Utilizado</h2>
+                {% for parte in partes_2 %}
+                    {% if parte.material_utilizado %}
+                        <p><strong>PARTE 2 N&deg; {{ parte.numero_interno }}:</strong></p>
+                        <p class="export-value">{{ parte.material_utilizado }}</p>
+                    {% endif %}
+                {% empty %}
+                    <div class="export-empty">Sin material utilizado cargado.</div>
+                {% endfor %}
+            </section>
+
+            <section class="word-section">
+                <h2>Otros Documentos Adjuntos</h2>
+                <ul class="export-annex-list">
+                    {% for parte in partes_2 %}
+                        {% for documento in parte.documentos.all %}
+                            <li><strong>PARTE 2 N&deg; {{ parte.numero_interno }}:</strong> <a href="{{ documento.archivo.url }}">{{ documento.archivo.name }}</a></li>
+                        {% empty %}
+                        {% endfor %}
+                    {% empty %}
+                        <li>Sin otros documentos adjuntos.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </article>
+    </main>
+</body>
+</html>

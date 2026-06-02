@@ -1,0 +1,71 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingresar | Informe General Mensual</title>
+    <link rel="stylesheet" href="{% static 'informes/styles.css' %}">
+</head>
+<body class="login-body">
+    <main class="login-shell">
+        <section class="login-panel">
+            <div class="institutional-header auth-header">
+                <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+            </div>
+            <div class="login-brand">
+                <span class="brand-mark">IGM</span>
+                <div>
+                    <h1>Informe General Mensual</h1>
+                    <p>Acceso al sistema de planificacion e informes posteriores.</p>
+                </div>
+            </div>
+
+            {% if form.errors %}
+                <div class="login-error">Usuario o contrasena incorrectos.</div>
+            {% endif %}
+
+            {% if next %}
+                <p class="login-note">Inicia sesion para continuar.</p>
+            {% endif %}
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <label class="field">
+                    <span>Usuario</span>
+                    {{ form.username }}
+                </label>
+
+                <label class="field">
+                    <span>Contrasena</span>
+                    {{ form.password }}
+                </label>
+
+                <button class="button" type="submit">Ingresar</button>
+            </form>
+
+            <p class="login-switch">
+                No tenes usuario?
+                <a href="{% url 'informes:registro' %}">Crear cuenta</a>
+            </p>
+        </section>
+
+        <aside class="login-aside">
+            <div class="aside-rule"></div>
+            <span class="eyebrow">Documento mensual</span>
+            <h2>Gestion institucional de planificaciones e informes.</h2>
+            <p>Un espacio ordenado para cargar solicitudes, informes posteriores y anexos dentro del Informe General Mensual.</p>
+        </aside>
+    </main>
+</body>
+</html>

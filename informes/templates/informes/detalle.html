@@ -1,0 +1,119 @@
+{% extends "informes/base.html" %}
+{% load static %}
+
+{% block title %}{{ informe.nombre }}{% endblock %}
+
+{% block content %}
+<section class="report-head">
+    <div class="report-title">
+        <div class="institutional-header detail-header">
+            <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+        </div>
+        <span class="status-dot">{{ informe.get_estado_display }}</span>
+        <h1>{{ informe.get_mes_display }} {{ informe.anio }}</h1>
+        <p>{{ informe.institucion }}</p>
+        <div class="detail-meta">
+            <span>{{ informe.secretaria|default:"Sin secretaria cargada" }}</span>
+            <span>{{ informe.direccion|default:"Sin direccion cargada" }}</span>
+        </div>
+        <code>{{ informe.nombre }}</code>
+    </div>
+    <div class="report-actions">
+        <a class="button" href="{% url 'informes:crear_parte1' informe.pk %}">Agregar Parte 1</a>
+        <a class="button secondary" href="{% url 'informes:crear_parte2' informe.pk %}">Agregar Parte 2</a>
+        <a class="button muted" href="{% url 'informes:exportar' informe.pk %}">Exportar</a>
+    </div>
+</section>
+
+<section class="report-metrics">
+    <div>
+        <span>Parte 1</span>
+        <strong>{{ partes_1.count }}</strong>
+        <p>Solicitudes de autorizacion del mes planificado.</p>
+    </div>
+    <div>
+        <span>Parte 2</span>
+        <strong>{{ partes_2.count }}</strong>
+        <p>Informes posteriores del mes anterior.</p>
+    </div>
+    <div>
+        <span>Documento</span>
+        <strong>1</strong>
+        <p>Informe general mensual unificado.</p>
+    </div>
+</section>
+
+<section class="report-section">
+    <div class="report-section-head">
+        <div>
+            <span class="section-letter">A</span>
+            <h2>Planificacion del mes</h2>
+            <p>Actividades a realizar durante {{ informe.get_mes_display }} {{ informe.anio }}.</p>
+        </div>
+        <a class="link-button" href="{% url 'informes:crear_parte1' informe.pk %}">Nueva Parte 1</a>
+    </div>
+
+    <div class="records-list">
+        {% for parte in partes_1 %}
+            <article class="record-row">
+                <div class="record-index">{{ parte.numero_interno }}</div>
+                <div class="record-main">
+                    <h3>Solicitud de autorizacion</h3>
+                    <strong>{{ parte.actividad }}</strong>
+                    <p>{{ parte.fecha_actividad|default:"Sin fecha" }} &middot; {{ parte.lugar|default:"Sin lugar" }} &middot; {{ parte.usuario_creador|default:"Sin usuario" }}</p>
+                </div>
+            </article>
+        {% empty %}
+            <div class="section-empty">
+                <strong>No hay solicitudes de autorizacion cargadas</strong>
+                <p>Agrega las actividades planificadas para este mes. La numeracion de Parte 1 empezara en Nro 1.</p>
+                <a class="button" href="{% url 'informes:crear_parte1' informe.pk %}">Agregar Parte 1</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="report-section">
+    <div class="report-section-head">
+        <div>
+            <span class="section-letter">B</span>
+            <h2>Informes posteriores</h2>
+            <p>Actividades ejecutadas el mes anterior y reportadas en este informe.</p>
+        </div>
+        <a class="link-button" href="{% url 'informes:crear_parte2' informe.pk %}">Nueva Parte 2</a>
+    </div>
+
+    <div class="records-list">
+        {% for parte in partes_2 %}
+            <article class="record-row">
+                <div class="record-index">{{ parte.numero_interno }}</div>
+                <div class="record-main">
+                    <h3>Informe posterior</h3>
+                    <strong>{{ parte.actividad_realizada }}</strong>
+                    <p>{{ parte.usuario_creador|default:"Sin usuario" }}</p>
+                    <p>
+                        {% if parte.parte1_referenciada %}
+                            Vinculada a {{ parte.parte1_referenciada }}
+                        {% else %}
+                            Sin planificacion asociada
+                        {% endif %}
+                    </p>
+                    {% if parte.fotos.count or parte.listado_asistentes_archivo or parte.documentos.count %}
+                        <div class="chips">
+                            {% if parte.fotos.count %}<span>{{ parte.fotos.count }} foto(s) en anexo</span>{% endif %}
+                            {% if parte.listado_asistentes_archivo %}<span>Listado adjunto</span>{% endif %}
+                            {% if parte.documentos.count %}<span>{{ parte.documentos.count }} documento(s)</span>{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="section-empty">
+                <strong>No hay informes posteriores cargados</strong>
+                <p>Agrega las actividades realizadas el mes anterior. Pueden vincularse a una Parte 1 previa o marcarse sin planificacion asociada.</p>
+                <a class="button secondary" href="{% url 'informes:crear_parte2' informe.pk %}">Agregar Parte 2</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

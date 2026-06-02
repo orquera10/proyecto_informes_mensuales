@@ -1,0 +1,36 @@
+[07/May/2026 10:26:35] "GET / HTTP/1.1" 200 959
+[07/May/2026 10:26:35,348] - Broken pipe from ('127.0.0.1', 59067)
+Not Found: /presupuestos/
+[07/May/2026 10:37:24] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /service-worker.js
+[07/May/2026 10:37:26] "GET /service-worker.js HTTP/1.1" 404 3892
+Not Found: /presupuestos/
+[07/May/2026 10:37:46] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /service-worker.js
+[07/May/2026 10:37:48] "GET /service-worker.js HTTP/1.1" 404 3892
+Not Found: /presupuestos/
+[07/May/2026 10:37:50] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /favicon.ico
+[07/May/2026 10:37:50] "GET /favicon.ico HTTP/1.1" 404 3874
+Not Found: /presupuestos/
+[07/May/2026 10:37:54] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /favicon.ico
+[07/May/2026 10:37:54] "GET /favicon.ico HTTP/1.1" 404 3874
+Not Found: /presupuestos/
+[07/May/2026 10:37:58] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /service-worker.js
+[07/May/2026 10:37:59] "GET /service-worker.js HTTP/1.1" 404 3892
+[07/May/2026 10:55:39] "GET / HTTP/1.1" 200 1337
+[07/May/2026 10:55:39,652] - Broken pipe from ('127.0.0.1', 58124)
+Not Found: /presupuesto/4/
+[08/May/2026 07:50:33] "GET /presupuesto/4/ HTTP/1.1" 404 3883
+Not Found: /favicon.ico
+[08/May/2026 07:50:34] "GET /favicon.ico HTTP/1.1" 404 3874
+Not Found: /service-worker.js
+[08/May/2026 07:50:35] "GET /service-worker.js HTTP/1.1" 404 3892
+Not Found: /presupuestos/
+[09/May/2026 23:18:22] "GET /presupuestos/ HTTP/1.1" 404 3880
+Not Found: /favicon.ico
+[09/May/2026 23:18:23] "GET /favicon.ico HTTP/1.1" 404 3874
+Not Found: /service-worker.js
+[09/May/2026 23:18:24] "GET /service-worker.js HTTP/1.1" 404 3892

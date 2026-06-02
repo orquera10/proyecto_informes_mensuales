@@ -1,0 +1,164 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registro | Informe General Mensual</title>
+    <link rel="stylesheet" href="{% static 'informes/styles.css' %}">
+</head>
+<body class="login-body">
+    <main class="login-shell">
+        <section class="login-panel">
+            <div class="institutional-header auth-header">
+                <img src="{% static 'encabezadoJujuy.png' %}" alt="Ministerio de Desarrollo Humano - Gobierno de Jujuy">
+            </div>
+            <div class="login-brand">
+                <span class="brand-mark">IGM</span>
+                <div>
+                    <h1>Crear usuario</h1>
+                    <p>Registra una cuenta y selecciona tu dependencia institucional.</p>
+                </div>
+            </div>
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <fieldset class="form-section register-section">
+                    <legend>Datos de usuario</legend>
+                    {% include "informes/includes/campo_form.html" with field=form.username %}
+                    {% include "informes/includes/campo_form.html" with field=form.first_name %}
+                    {% include "informes/includes/campo_form.html" with field=form.last_name %}
+                    {% include "informes/includes/campo_form.html" with field=form.email %}
+                    {% include "informes/includes/campo_form.html" with field=form.cargo %}
+                    {% include "informes/includes/campo_form.html" with field=form.password1 %}
+                    {% include "informes/includes/campo_form.html" with field=form.password2 %}
+                </fieldset>
+
+                <fieldset class="form-section register-section">
+                    <legend>Dependencia institucional</legend>
+                    {% include "informes/includes/campo_form.html" with field=form.secretaria %}
+                    {% include "informes/includes/campo_form.html" with field=form.direccion %}
+                    {% include "informes/includes/campo_form.html" with field=form.coordinacion %}
+                    {% include "informes/includes/campo_form.html" with field=form.institucion %}
+                    <small>
+                        La coordinacion puede depender directamente de una secretaria o de una direccion.
+                        La institucion/sede se filtra segun la dependencia seleccionada.
+                    </small>
+                </fieldset>
+
+                <button class="button" type="submit">Crear cuenta</button>
+            </form>
+
+            <p class="login-switch">
+                Ya tenes usuario?
+                <a href="{% url 'login' %}">Ingresar</a>
+            </p>
+        </section>
+
+        <aside class="login-aside">
+            <div class="aside-rule"></div>
+            <span class="eyebrow">Acceso de usuarios</span>
+            <h2>Cada usuario queda vinculado a su ambito institucional.</h2>
+            <p>La seleccion de secretaria, direccion, coordinacion o institucion define el alcance para la carga y visualizacion de informes.</p>
+        </aside>
+    </main>
+
+    {{ jerarquia|json_script:"jerarquia-data" }}
+    <script>
+        const data = JSON.parse(document.getElementById("jerarquia-data").textContent);
+        const secretaria = document.getElementById("id_secretaria");
+        const direccion = document.getElementById("id_direccion");
+        const coordinacion = document.getElementById("id_coordinacion");
+        const institucion = document.getElementById("id_institucion");
+
+        const originalOptions = {
+            direccion: Array.from(direccion.options),
+            coordinacion: Array.from(coordinacion.options),
+            institucion: Array.from(institucion.options),
+        };
+
+        function keepOptions(select, options, allowedIds) {
+            const current = select.value;
+            select.innerHTML = "";
+            options.forEach((option) => {
+                if (!option.value || allowedIds.has(Number(option.value))) {
+                    select.appendChild(option.cloneNode(true));
+                }
+            });
+            if (Array.from(select.options).some((option) => option.value === current)) {
+                select.value = current;
+            }
+        }
+
+        function filterDireccion() {
+            const secretariaId = Number(secretaria.value || 0);
+            const allowed = new Set(
+                data.direcciones
+                    .filter((item) => !secretariaId || item.secretaria_id === secretariaId)
+                    .map((item) => item.id)
+            );
+            keepOptions(direccion, originalOptions.direccion, allowed);
+        }
+
+        function filterCoordinacion() {
+            const secretariaId = Number(secretaria.value || 0);
+            const direccionId = Number(direccion.value || 0);
+            const allowed = new Set(
+                data.coordinaciones
+                    .filter((item) => !secretariaId || item.secretaria_id === secretariaId)
+                    .filter((item) => !direccionId || item.direccion_id === direccionId)
+                    .map((item) => item.id)
+            );
+            keepOptions(coordinacion, originalOptions.coordinacion, allowed);
+        }
+
+        function filterInstitucion() {
+            const secretariaId = Number(secretaria.value || 0);
+            const direccionId = Number(direccion.value || 0);
+            const coordinacionId = Number(coordinacion.value || 0);
+            const allowed = new Set(
+                data.instituciones
+                    .filter((item) => !secretariaId || item.secretaria_id === secretariaId)
+                    .filter((item) => !direccionId || item.direccion_id === direccionId)
+                    .filter((item) => !coordinacionId || item.coordinacion_id === coordinacionId)
+                    .map((item) => item.id)
+            );
+            keepOptions(institucion, originalOptions.institucion, allowed);
+        }
+
+        function refreshHierarchy() {
+            filterDireccion();
+            filterCoordinacion();
+            filterInstitucion();
+        }
+
+        secretaria.addEventListener("change", () => {
+            direccion.value = "";
+            coordinacion.value = "";
+            institucion.value = "";
+            refreshHierarchy();
+        });
+        direccion.addEventListener("change", () => {
+            coordinacion.value = "";
+            institucion.value = "";
+            filterCoordinacion();
+            filterInstitucion();
+        });
+        coordinacion.addEventListener("change", () => {
+            institucion.value = "";
+            filterInstitucion();
+        });
+        refreshHierarchy();
+    </script>
+</body>
+</html>
